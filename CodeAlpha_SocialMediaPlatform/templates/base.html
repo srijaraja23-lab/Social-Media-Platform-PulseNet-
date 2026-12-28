@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PulseNet — Social Media Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% block layout %}
+  <div class="app-shell">
+    <aside class="sidebar-left">
+      <a href="{% if user.is_authenticated %}{% url 'social:feed' %}{% else %}{% url 'social:explore' %}{% endif %}" class="brand">
+        <span class="brand-mark">P</span>
+        <span>PulseNet</span>
+      </a>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'social:feed' %}" class="nav-item {% if active_nav == 'feed' %}active{% endif %}">Home Feed</a>
+        <a href="{% url 'social:explore' %}" class="nav-item {% if active_nav == 'explore' %}active{% endif %}">Explore</a>
+        <a href="{% url 'social:search' %}" class="nav-item {% if active_nav == 'search' %}active{% endif %}">Search</a>
+        <a href="{% url 'social:profile' user.username %}" class="nav-item {% if active_nav == 'profile' %}active{% endif %}">My Profile</a>
+
+        <div class="user-chip">
+          {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" class="avatar" alt="{{ user.username }}">
+          {% else %}
+            <span class="avatar" style="background:{{ user.profile.avatar_color }}">{{ user.profile.initials }}</span>
+          {% endif %}
+          <div style="min-width:0;flex:1;">
+            <strong style="display:block;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ user.profile.display_name }}</strong>
+            <span style="font-size:0.78rem;color:var(--muted);">@{{ user.username }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'social:logout' %}" style="margin-top:0.5rem;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-block">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'social:explore' %}" class="nav-item {% if active_nav == 'explore' %}active{% endif %}">Explore</a>
+        <a href="{% url 'social:login' %}" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Login</a>
+        <a href="{% url 'social:register' %}" class="btn btn-secondary btn-block">Sign Up</a>
+      {% endif %}
+    </aside>
+
+    <main class="feed-col">
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside class="sidebar-right">
+      {% if user.is_authenticated %}
+        <form method="get" action="{% url 'social:search' %}" class="search-box">
+          <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search users or posts...">
+          <button type="submit" class="btn btn-primary btn-sm">Go</button>
+        </form>
+
+        <div class="card">
+          <h3 style="margin:0 0 0.65rem;font-size:0.98rem;">Who to follow</h3>
+          {% if suggested_users %}
+            {% for su in suggested_users %}
+              <div class="suggested-row">
+                <a href="{% url 'social:profile' su.username %}" class="suggested-user">
+                  {% if su.profile.avatar %}
+                    <img src="{{ su.profile.avatar.url }}" class="avatar avatar-sm" alt="{{ su.username }}">
+                  {% else %}
+                    <span class="avatar avatar-sm" style="background:{{ su.profile.avatar_color }}">{{ su.profile.initials }}</span>
+                  {% endif %}
+                  <div class="suggested-meta">
+                    <strong>{{ su.profile.display_name }}</strong>
+                    <span>@{{ su.username }} · {{ su.followers_count }} followers</span>
+                  </div>
+                </a>
+                <form method="post" action="{% url 'social:toggle_follow' su.username %}" data-ajax-follow>
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary btn-sm">Follow</button>
+                </form>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p style="margin:0;font-size:0.86rem;color:var(--muted);">You're following everyone!</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="card">
+        <h3 style="margin:0 0 0.65rem;font-size:0.98rem;">Trending Topics</h3>
+        <div class="tag-list">
+          <a href="{% url 'social:search' %}?q=CodeAlpha" class="tag-pill">#CodeAlpha</a>
+          <a href="{% url 'social:search' %}?q=Django" class="tag-pill">#Django</a>
+          <a href="{% url 'social:search' %}?q=Design" class="tag-pill">#Design</a>
+          <a href="{% url 'social:search' %}?q=AJAX" class="tag-pill">#AJAX</a>
+          <a href="{% url 'social:search' %}?q=Python" class="tag-pill">#Python</a>
+        </div>
+      </div>
+
+      <div style="font-size:0.78rem;color:var(--muted);padding:0 0.4rem;">
+        PulseNet · CodeAlpha Full Stack Task 2<br>
+        HTML, CSS, JavaScript, Django &amp; SQLite
+      </div>
+    </aside>
+  </div>
+  {% endblock %}
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

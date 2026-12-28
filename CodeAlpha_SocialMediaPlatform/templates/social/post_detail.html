@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by @{{ post.author.username }} — PulseNet{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+  <h1>Post Details</h1>
+  <a href="{% url 'social:feed' %}" class="btn btn-secondary btn-sm">&larr; Back to Feed</a>
+</div>
+
+{% include 'social/_post_card.html' with post=post show_all_comments=True %}
+{% endblock %}

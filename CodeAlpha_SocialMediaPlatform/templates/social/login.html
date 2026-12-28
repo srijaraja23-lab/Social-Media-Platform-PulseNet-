@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — PulseNet{% endblock %}
+
+{% block layout %}
+<div class="auth-shell">
+  <div style="text-align:center;margin-bottom:1.25rem;">
+    <a href="{% url 'social:explore' %}" class="brand" style="justify-content:center;">
+      <span class="brand-mark">P</span>
+      <span>PulseNet</span>
+    </a>
+    <p style="margin:0;color:var(--muted);font-size:0.92rem;">Connect, share ideas, and follow creators.</p>
+  </div>
+
+  <div class="card">
+    <h1 style="margin:0 0 1rem;font-size:1.45rem;">Sign in</h1>
+    {% if messages %}
+      <div class="messages" style="margin-bottom:0.85rem;">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:0.85rem;">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Demo users:</strong> <code>alex</code>, <code>maya</code>, <code>rohan</code>, <code>priya</code>, <code>sam</code><br>
+      <strong>Password:</strong> <code>demo12345</code><br>
+      <strong>Admin:</strong> <code>admin</code> / <code>admin12345</code>
+    </div>
+
+    <p style="margin:1rem 0 0;text-align:center;font-size:0.9rem;color:var(--muted);">
+      New to PulseNet? <a href="{% url 'social:register' %}" style="color:var(--primary);font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

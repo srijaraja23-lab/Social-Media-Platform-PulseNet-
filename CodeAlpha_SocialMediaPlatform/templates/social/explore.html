@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore — PulseNet{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+  <h1>Explore</h1>
+  <span style="font-size:0.85rem;color:var(--muted);">Latest community posts</span>
+</div>
+
+{% if user.is_authenticated and post_form %}
+  {% include 'social/_composer.html' %}
+{% endif %}
+
+{% if posts %}
+  {% for post in posts %}
+    {% include 'social/_post_card.html' with post=post show_all_comments=False %}
+  {% endfor %}
+{% else %}
+  <div class="card empty-state">
+    <h2>No posts yet</h2>
+    <p>Be the first person to share something with the community!</p>
+  </div>
+{% endif %}
+{% endblock %}

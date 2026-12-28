@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Search — PulseNet{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+  <h1>Search</h1>
+</div>
+
+<form method="get" class="card" style="display:flex;gap:0.6rem;">
+  <input type="text" name="q" value="{{ query }}" class="input" placeholder="Search people, usernames, or posts...">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if query %}
+  <h2 style="margin:0.3rem 0 0;font-size:1.05rem;">People ({{ users|length }})</h2>
+  {% if users %}
+    <div class="card">
+      {% for u in users %}
+        <div class="suggested-row">
+          <a href="{% url 'social:profile' u.username %}" class="suggested-user">
+            {% if u.profile.avatar %}
+              <img src="{{ u.profile.avatar.url }}" class="avatar" alt="{{ u.username }}">
+            {% else %}
+              <span class="avatar" style="background:{{ u.profile.avatar_color }}">{{ u.profile.initials }}</span>
+            {% endif %}
+            <div class="suggested-meta">
+              <strong>{{ u.profile.display_name }}</strong>
+              <span>@{{ u.username }} · {{ u.followers_count }} followers</span>
+            </div>
+          </a>
+          {% if u != user %}
+            <form method="post" action="{% url 'social:toggle_follow' u.username %}" data-ajax-follow>
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if u.is_followed %}btn-following{% else %}btn-primary{% endif %}">
+                {% if u.is_followed %}Following{% else %}Follow{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty-state"><p>No matching users for "{{ query }}".</p></div>
+  {% endif %}
+
+  <h2 style="margin:0.3rem 0 0;font-size:1.05rem;">Posts ({{ posts|length }})</h2>
+  {% if posts %}
+    {% for post in posts %}
+      {% include 'social/_post_card.html' with post=post show_all_comments=False %}
+    {% endfor %}
+  {% else %}
+    <div class="card empty-state"><p>No matching posts for "{{ query }}".</p></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

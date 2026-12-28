@@ -1,0 +1,28 @@
+<section class="card">
+  <form method="post" action="{% url 'social:create_post' %}" enctype="multipart/form-data" class="composer">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    {% if user.profile.avatar %}
+      <img src="{{ user.profile.avatar.url }}" class="avatar" alt="{{ user.username }}">
+    {% else %}
+      <span class="avatar" style="background:{{ user.profile.avatar_color }}">{{ user.profile.initials }}</span>
+    {% endif %}
+    <div class="composer-body">
+      {{ post_form.content }}
+      <div class="composer-extras">
+        <div>
+          <label style="font-size:0.76rem;color:var(--muted);display:block;margin-bottom:0.2rem;">Upload image (optional)</label>
+          {{ post_form.image }}
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--muted);display:block;margin-bottom:0.2rem;">Or paste image URL</label>
+          {{ post_form.image_url }}
+        </div>
+      </div>
+      <div class="composer-footer">
+        <span style="font-size:0.8rem;color:var(--muted);">Max 1,000 characters · JPG/PNG/GIF/WEBP</span>
+        <button type="submit" class="btn btn-primary">Post Update</button>
+      </div>
+    </div>
+  </form>
+</section>

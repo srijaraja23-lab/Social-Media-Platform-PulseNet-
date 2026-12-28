@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}@{{ profile_user.username }} — PulseNet{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="profile-banner"></div>
+  <div class="profile-top">
+    {% if profile.avatar %}
+      <img src="{{ profile.avatar.url }}" class="avatar avatar-lg" alt="{{ profile_user.username }}">
+    {% else %}
+      <span class="avatar avatar-lg" style="background:{{ profile.avatar_color }}">{{ profile.initials }}</span>
+    {% endif %}
+
+    <div>
+      {% if user == profile_user %}
+        <a href="{% url 'social:edit_profile' %}" class="btn btn-secondary btn-sm">Edit Profile</a>
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'social:toggle_follow' profile_user.username %}" data-ajax-follow data-update-profile="true">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if is_following %}btn-following{% else %}btn-primary{% endif %}">
+            {% if is_following %}Following{% else %}Follow{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <a href="{% url 'social:login' %}" class="btn btn-primary btn-sm">Login to Follow</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <h1 style="margin:0;font-size:1.4rem;">{{ profile.display_name }}</h1>
+  <div style="color:var(--muted);font-size:0.9rem;margin-bottom:0.65rem;">@{{ profile_user.username }}</div>
+
+  {% if profile.bio %}
+    <p style="margin:0 0 0.65rem;">{{ profile.bio }}</p>
+  {% endif %}
+
+  <div style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.84rem;color:var(--muted);">
+    {% if profile.location %}<span>&#128205; {{ profile.location }}</span>{% endif %}
+    {% if profile.website %}
+      <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;">
+        &#128279; {{ profile.website }}
+      </a>
+    {% endif %}
+    <span>Joined {{ profile_user.date_joined|date:"M Y" }}</span>
+  </div>
+
+  <div class="profile-stats">
+    <div><strong>{{ posts|length }}</strong> <span>Posts</span></div>
+    <div><strong data-followers-count>{{ followers_count }}</strong> <span>Followers</span></div>
+    <div><strong>{{ following_count }}</strong> <span>Following</span></div>
+  </div>
+</section>
+
+<h2 style="margin:0.2rem 0 0;font-size:1.1rem;padding:0 0.2rem;">Posts</h2>
+
+{% if posts %}
+  {% for post in posts %}
+    {% include 'social/_post_card.html' with post=post show_all_comments=False hide_follow=True %}
+  {% endfor %}
+{% else %}
+  <div class="card empty-state">
+    <p>@{{ profile_user.username }} hasn't posted yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

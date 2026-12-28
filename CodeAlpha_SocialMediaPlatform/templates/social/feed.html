@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Feed — PulseNet{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+  <h1>Home Feed</h1>
+  <a href="{% url 'social:explore' %}" class="btn btn-secondary btn-sm">Explore All</a>
+</div>
+
+{% include 'social/_composer.html' %}
+
+{% if posts %}
+  {% for post in posts %}
+    {% include 'social/_post_card.html' with post=post show_all_comments=False %}
+  {% endfor %}
+{% else %}
+  <div class="card empty-state">
+    <h2>Your feed is quiet</h2>
+    <p>Follow people from Explore or publish your first post above to get started!</p>
+    <a href="{% url 'social:explore' %}" class="btn btn-primary">Explore Community</a>
+  </div>
+{% endif %}
+{% endblock %}
